@@ -7,12 +7,12 @@ class TumorMeasurement:
     def __init__(
         self,
         sample_rate: int = 50_000,
-        calibration_area_200ml: float | None = None
+        calibration_area_100ml: float | None = None
     ):
         self.sample_rate = sample_rate
 
-        # Total peak area measured from a known 200 ml sample.
-        self.calibration_area_200ml = calibration_area_200ml
+        # Total peak area measured from a estimated 100ml 
+        self.calibration_area_100ml = calibration_area_100ml
 
         self.tumor_measurement = {}
 
