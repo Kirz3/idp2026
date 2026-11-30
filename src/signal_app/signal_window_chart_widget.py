@@ -74,11 +74,11 @@ class SignalWindowChartWidget(QWidget):
         self.tumor_size_label = QLabel("Waiting for data")
         self.tumor_size_label.setAlignment(Qt.AlignCenter)
         self.tumor_size_label.setStyleSheet(
-            "font-size: 18pt; font-weight: bold;"
+            "font-size: 15pt; font-weight: bold;"
         )
 
         tumor_measurement_description = QLabel(
-            "Estimated tumor size"
+            "Signal-based measurements"
         )
         tumor_measurement_description.setAlignment(Qt.AlignCenter)
 
@@ -90,7 +90,7 @@ class SignalWindowChartWidget(QWidget):
 
         tumor_measurement_layout.addWidget(self.tumor_size_label)
         tumor_measurement_layout.addWidget(tumor_measurement_description)
-        tumor_measurement_layout.addWidget(self.tumor_details_label)   
+        tumor_measurement_layout.addWidget(self.tumor_details_label) 
 
         # Add both boxes side by side.
         measurement_layout.addWidget(self.peak_detection_box)
@@ -227,27 +227,20 @@ class SignalWindowChartWidget(QWidget):
     def update_tumor_size(self, tumor_size: dict):
         print("UI received tumor measurement:", tumor_size, flush=True)
 
-        estimated_size = tumor_size.get(
-            "estimated_tumor_size_ml",
-            0.0
+        peak_count = tumor_size.get("peak_count", 0)
+        average_height = tumor_size.get("average_peak_height", 0.0)
+        average_width = tumor_size.get("average_peak_width_ms", 0.0)
+        total_area = tumor_size.get("total_peak_area", 0.0)
+        size_index = tumor_size.get("signal_size_index", 0.0)
+
+        self.tumor_size_label.setText(
+            f"Estimated Tumor Size: {total_area:.2f}"
         )
 
-        if estimated_size > 0:
-            self.tumor_size_label.setText(
-                f"{estimated_size:.1f} ml"
-            )
-        else:
-            self.tumor_size_label.setText(
-                "Not calibrated"
-            )
-
         self.tumor_details_label.setText(
-            f"Average height: "
-            f"{tumor_size['average_peak_height']:.2f}  |  "
-            f"Average width: "
-            f"{tumor_size['average_peak_width_ms']:.2f} ms\n"
-            f"Total peak area: "
-            f"{tumor_size['total_peak_area']:.2f}"
+            f"Detected peaks: {peak_count}  |  "
+            f"Average height: {average_height:.2f}\n"
+            f"Average width: {average_width:.2f} ms  |  "
         )
 
         #self.tumor_size_label.setText(

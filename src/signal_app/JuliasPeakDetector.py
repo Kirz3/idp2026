@@ -8,7 +8,7 @@ MIN_PROMINENCE = 35.0         # smallest peak that can ever count
 NOISE_BLOCK_SECONDS = 1.0     # noise is measured in blocks of this length
 MIN_DISTANCE = 2_500          # samples (0.05 s) between two peaks
 PROMINENCE_WINDOW = 50_001    # samples (1 s) used to measure prominence
-MAX_WIDTH_MS = 2_000          # peaks wider than this are removed
+MAX_WIDTH_MS = 100            # peaks wider than this are removed
 
 
 def estimate_noise(
@@ -30,13 +30,17 @@ def estimate_noise(
     for start in range(0, len(signal), size):
         block = signal[start:start + size]
         if len(block) < size // 2 and mads:
-            continue  # skip a very short block at the end
-        mads.append(np.median(np.abs(block - np.median(block))))
+            continue
+
+        mads.append(
+            np.median(np.abs(block - np.median(block)))
+        )
 
     return 1.4826 * float(np.median(mads))
 
 
 class JuliasPeakDetector:
+
     def __init__(
         self,
         noise_multiplier: float = 6.0,
@@ -44,7 +48,9 @@ class JuliasPeakDetector:
     ):
         # noise_multiplier is only used by detect_peaks_original
         self.noise_multiplier = noise_multiplier
-        # prominence_factor is used by detect_peaks (threshold = factor * noise)
+
+        # prominence_factor is used by detect_peaks
+        # (threshold = factor * noise)
         self.prominence_factor = prominence_factor
 
     # Original algorithm without SciPy, kept for comparison
@@ -152,16 +158,19 @@ class JuliasPeakDetector:
                 "Peak detection requires finite signal values."
             )
 
-        # The threshold follows the noise level of this signal
+        # Estimate the noise level of the signal.
         noise_level = estimate_noise(signal)
 
-        # Require a clearly visible peak above its surroundings
+        # Calculate the minimum required peak prominence.
         prominence_threshold = max(
             self.prominence_factor * noise_level,
             MIN_PROMINENCE
         )
 
-        # Detect peaks using SciPy
+        print("Noise level:", noise_level)
+        print("Prominence threshold:", prominence_threshold)
+
+        # Detect peaks using SciPy.
         peaks, properties = find_peaks(
             signal,
             prominence=prominence_threshold,
@@ -172,27 +181,19 @@ class JuliasPeakDetector:
         if len(peaks) == 0:
             return np.array([], dtype=int), empty_properties
 
-
-        if len(peaks) == 0:
-            print("Detected peaks: 0")
-            return np.array([], dtype=int)
-
-        # Measure peak widths at half prominence
+        # Measure peak widths at half prominence.
         widths, width_heights, left_ips, right_ips = peak_widths(
             signal,
             peaks,
             rel_height=0.5
         )
 
-       # Convert widths from samples to milliseconds.
-        widths_ms = widths / 50_000 * 1000
+        # Convert widths from samples to milliseconds.
+        widths_ms = widths / SAMPLE_RATE * 1000
 
-         # Remove peaks wider than 100 milliseconds.
-        max_width_ms = 100
-        keep = widths_ms <= max_width_ms
+        # Remove peaks wider than the maximum allowed width.
+        keep = widths_ms <= MAX_WIDTH_MS
 
-        # Remove peaks that are too wide
-        keep = widths / SAMPLE_RATE * 1000 <= MAX_WIDTH_MS
         peaks = peaks[keep]
 
         peak_properties = {

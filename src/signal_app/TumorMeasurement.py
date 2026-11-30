@@ -6,14 +6,9 @@ class TumorMeasurement:
 
     def __init__(
         self,
-        sample_rate: int = 50_000,
-        calibration_area_100ml: float | None = None
+        sample_rate: int = 50_000
     ):
         self.sample_rate = sample_rate
-
-        # Total peak area measured from a estimated 100ml 
-        self.calibration_area_100ml = calibration_area_100ml
-
         self.tumor_measurement = {}
 
     def calculate_tumor_size(
@@ -31,7 +26,7 @@ class TumorMeasurement:
                 "average_peak_height": 0.0,
                 "average_peak_width_ms": 0.0,
                 "total_peak_area": 0.0,
-                "estimated_tumor_size_ml": 0.0
+                "signal_size_index": 0.0
             }
             return self.tumor_measurement
 
@@ -80,23 +75,12 @@ class TumorMeasurement:
 
             total_peak_area += peak_area
 
-        # Estimate volume using the known 200 ml calibration sample.
-        estimated_tumor_size_ml = 0.0
-
-        if (
-            self.calibration_area_200ml is not None
-            and self.calibration_area_200ml > 0
-        ):
-            estimated_tumor_size_ml = (
-                total_peak_area / self.calibration_area_200ml
-            ) * 200
-
         self.tumor_measurement = {
             "peak_count": peak_count,
             "average_peak_height": average_peak_height,
             "average_peak_width_ms": average_peak_width_ms,
             "total_peak_area": float(total_peak_area),
-            "estimated_tumor_size_ml": float(estimated_tumor_size_ml)
+            "signal_size_index": float(total_peak_area)
         }
 
         print("Tumor measurement:", self.tumor_measurement)
