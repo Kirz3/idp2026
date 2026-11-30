@@ -231,18 +231,16 @@ class SignalWindowChartWidget(QWidget):
         average_height = tumor_size.get("average_peak_height", 0.0)
         average_width = tumor_size.get("average_peak_width_ms", 0.0)
         total_area = tumor_size.get("total_peak_area", 0.0)
-        size_index = tumor_size.get("signal_size_index", 0.0)
 
         self.tumor_size_label.setText(
-            f"Estimated Tumor Size: {total_area:.2f}"
+            f"{total_area:.2f} ADC·s"
         )
 
         self.tumor_details_label.setText(
             f"Detected peaks: {peak_count}  |  "
             f"Average height: {average_height:.2f}\n"
-            f"Average width: {average_width:.2f} ms  |  "
+            f"Average width: {average_width:.2f} ms"
         )
-
         #self.tumor_size_label.setText(
             #f"Tumor measurement: {tumor_size} detected peaks"
     #)
